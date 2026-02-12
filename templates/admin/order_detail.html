@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <a class="btn btn-outline-secondary mb-3" href="{{ url_for('admin.manage_orders') }}">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+
+    <h2 class="mb-3">Order Details</h2>
+
+    <div class="row g-4">
+
+        <!-- Order Summary -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order #{{ order.id }}</h5>
+                </div>
+
+                <div class="card-body">
+                    <p><strong>User:</strong> {{ order.user.name }} ({{ order.user.email }})</p>
+                    <p><strong>Placed on:</strong> {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="badge bg-{% if order.order_status=='Pending' %}warning
+                                            {% elif order.order_status=='Shipped' %}info
+                                            {% elif order.order_status=='Cancelled' %}danger
+                                            {% else %}success{% endif %}">
+                            {{ order.order_status }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="card mt-3 shadow-sm border-0">
+                <div class="card-header">
+                    <h5 class="mb-0">Ordered Items</h5>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Unit Price (₹)</th>
+                            <th>Subtotal (₹)</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ "%.2f"|format(item.unit_price) }}</td>
+                                <td>{{ "%.2f"|format(item.subtotal) }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Summary -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h4 class="fw-bold">Order Total</h4>
+                    <h3 class="text-success">₹ {{ "%.2f"|format(order.total_amount) }}</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
